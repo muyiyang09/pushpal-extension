@@ -92,19 +92,6 @@ Chrome → `chrome://extensions/` → 开启「开发者模式」→ 「加载�
 | 存储 | `chrome.storage.local` |
 | 图标 | SVG + sharp 渲染高清 PNG |
 
-## 🏪 上架浏览器商店
-
-Edge Add-ons / Chrome Web Store 均支持 Manifest V3，同一份构建产物即可。
-
-```bash
-npm run zip    # 生成 .output/pushpal-extension-1.0.0-chrome.zip
-```
-
-上架前确认：
-- [ ] `wxt.config.ts` 中 `homepage_url` 改为你的 GitHub 地址
-- [ ] `public/donate-qr.jpg` 是你的赞赏码
-- [ ] 源码中无 API Key（Key 通过插件内 UI 输入，存在用户本地）
-
 ---
 
 ## 📁 项目结构
