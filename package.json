@@ -1,0 +1,22 @@
+{
+  "name": "pushpal-extension",
+  "version": "1.0.0",
+  "description": "PushPal（推推）— 在你被任务卡住时，一键获取定制化鼓励的浏览器插件",
+  "private": true,
+  "scripts": {
+    "dev": "wxt",
+    "dev:firefox": "wxt -b firefox",
+    "build": "wxt build",
+    "build:firefox": "wxt build -b firefox",
+    "build:edge": "wxt build",
+    "zip": "wxt zip",
+    "zip:firefox": "wxt zip -b firefox",
+    "zip:edge": "wxt zip",
+    "generate-icons": "node scripts/generate-icons.js"
+  },
+  "devDependencies": {
+    "sharp": "^0.35.3",
+    "typescript": "^5.5.0",
+    "wxt": "^0.19.13"
+  }
+}

@@ -1,0 +1,490 @@
+/* ═══════════════════════════════════════════════════════
+   PushPal（推推）— Popup Styles
+   设计理念：鼓励卡片，不是聊天框
+   ═══════════════════════════════════════════════════════ */
+
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --color-bg-start: #FFF8F2;
+  --color-bg-end: #FEF2E8;
+  --color-primary: #E8A87C;
+  --color-primary-soft: #F5D5B8;
+  --color-primary-dark: #D4956A;
+  --color-text: #3D3029;
+  --color-text-soft: #8B7B6F;
+  --color-card: #FFFAF6;
+  --color-card-border: #F0E0D0;
+  --radius: 16px;
+  --radius-sm: 10px;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, "Noto Sans SC", "PingFang SC", sans-serif;
+}
+
+body {
+  width: 360px;
+  height: 460px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  color: var(--color-text);
+  background: linear-gradient(175deg, var(--color-bg-start) 0%, var(--color-bg-end) 100%);
+  overflow: hidden;
+}
+
+.container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 14px 16px 10px;
+}
+
+.hidden { display: none !important; }
+
+/* ── Warning Banner ────────────────────────── */
+.warning-banner {
+  background: #FFF8E8;
+  color: #8B6914;
+  font-size: 10px;
+  padding: 5px 10px;
+  border-radius: var(--radius-sm);
+  margin-bottom: 10px;
+  line-height: 1.4;
+  flex-shrink: 0;
+  border: 1px solid #F0E0B0;
+}
+.warning-banner code {
+  background: rgba(0,0,0,0.05);
+  padding: 1px 4px;
+  border-radius: 3px;
+  font-size: 9px;
+}
+
+/* ── Header ────────────────────────────────── */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  flex-shrink: 0;
+}
+.header-left {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--color-primary-dark);
+}
+.subtitle {
+  font-size: 11px;
+  color: var(--color-text-soft);
+  font-weight: 400;
+  opacity: 0.7;
+  letter-spacing: 1px;
+}
+
+.donate-btn {
+  font-size: 10px;
+  font-family: var(--font-sans);
+  color: var(--color-text-soft);
+  background: rgba(255,255,255,0.5);
+  border: 1px solid var(--color-card-border);
+  border-radius: 16px;
+  padding: 4px 10px;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: all 0.2s;
+}
+.donate-btn:hover {
+  color: var(--color-primary-dark);
+  border-color: var(--color-primary);
+  background: #fff;
+}
+
+/* ── Tab Title ─────────────────────────────── */
+.tab-title {
+  font-size: 10px;
+  color: var(--color-text-soft);
+  background: rgba(255,255,255,0.4);
+  padding: 3px 10px;
+  border-radius: 16px;
+  display: inline-block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  margin-bottom: 8px;
+  flex-shrink: 0;
+  border: 1px solid var(--color-card-border);
+}
+
+/* ══════════════════════════════════════════════
+   CARD STAGE — 卡片舞台（核心区域）
+   ══════════════════════════════════════════════ */
+.card-stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  position: relative;
+  gap: 10px;
+}
+
+/* ── Welcome State ─────────────────────────── */
+.welcome {
+  text-align: center;
+  padding: 20px;
+}
+.welcome-icon {
+  font-size: 40px;
+  margin-bottom: 12px;
+  animation: float 3s ease-in-out infinite;
+}
+.welcome-text {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--color-text-soft);
+  line-height: 1.6;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-6px); }
+}
+
+/* ── Encourage Card (AI 回复) ──────────────── */
+.encourage-card {
+  width: 100%;
+  background: var(--color-card);
+  border: 1px solid var(--color-card-border);
+  border-radius: 2px var(--radius) var(--radius) var(--radius);
+  padding: 0;
+  position: relative;
+  box-shadow: 0 2px 12px rgba(180,140,100,0.1);
+  animation: cardAppear 0.4s ease;
+  overflow: hidden;
+}
+
+.card-accent {
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 4px;
+  background: linear-gradient(180deg, #F2C94C, #E8A87C);
+  border-radius: 2px 0 0 0;
+}
+
+.card-text {
+  padding: 18px 20px 8px 18px;
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--color-text);
+  word-break: break-word;
+}
+
+.card-line {
+  height: 2px;
+  background: linear-gradient(90deg, var(--color-primary-soft), transparent);
+  margin: 4px 18px 16px 18px;
+  border-radius: 1px;
+  opacity: 0.5;
+}
+
+@keyframes cardAppear {
+  from { opacity: 0; transform: translateY(12px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ── Loading Card ──────────────────────────── */
+.loading-card {
+  text-align: center;
+  padding: 20px;
+}
+.loading-text {
+  font-size: 14px;
+  color: var(--color-text-soft);
+  font-style: italic;
+  margin-bottom: 10px;
+}
+.loading-dots {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+.loading-dots span {
+  width: 6px;
+  height: 6px;
+  background: var(--color-primary-soft);
+  border-radius: 50%;
+  animation: dotBounce 1.2s ease infinite;
+}
+.loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+.loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes dotBounce {
+  0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+  40%           { transform: scale(1);   opacity: 1; }
+}
+
+/* ── History Dots ──────────────────────────── */
+.history-dots {
+  display: flex;
+  gap: 5px;
+  justify-content: center;
+  padding: 4px 0;
+}
+.history-dots .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-primary-soft);
+  opacity: 0.5;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.history-dots .dot:hover {
+  opacity: 0.9;
+  transform: scale(1.3);
+}
+.history-dots .dot.current {
+  opacity: 0.9;
+  background: var(--color-primary);
+  width: 7px;
+  height: 7px;
+}
+
+/* ── User Tags (你的困惑) ─────────────────── */
+.user-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 0 2px;
+  flex-shrink: 0;
+  margin-bottom: 6px;
+  max-height: 52px;
+  overflow-y: auto;
+}
+
+.user-tags::-webkit-scrollbar {
+  height: 3px;
+}
+.user-tags::-webkit-scrollbar-thumb {
+  background: var(--color-primary-soft);
+  border-radius: 2px;
+}
+
+.user-tag {
+  font-size: 10px;
+  font-family: var(--font-sans);
+  color: var(--color-text-soft);
+  background: rgba(255,255,255,0.5);
+  border: 1px solid var(--color-card-border);
+  border-radius: 12px;
+  padding: 3px 10px;
+  cursor: pointer;
+  white-space: nowrap;
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: all 0.15s;
+}
+
+.user-tag:hover {
+  background: rgba(255,255,255,0.9);
+  border-color: var(--color-primary);
+  color: var(--color-primary-dark);
+}
+
+.user-tag.active {
+  background: var(--color-primary);
+  color: #fff;
+  border-color: var(--color-primary);
+}
+
+/* ── Input Row ─────────────────────────────── */
+.input-row {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+  margin-top: 6px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(200,170,140,0.15);
+}
+
+.chat-input {
+  flex: 1;
+  padding: 10px 16px;
+  font-size: 13px;
+  font-family: var(--font-sans);
+  color: var(--color-text);
+  background: rgba(255,255,255,0.6);
+  border: 1px solid var(--color-card-border);
+  border-radius: 22px;
+  outline: none;
+  transition: all 0.2s;
+}
+.chat-input::placeholder { color: #C8B8A8; }
+.chat-input:focus {
+  background: rgba(255,255,255,0.95);
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(232,168,124,0.1);
+}
+
+.send-btn {
+  padding: 10px 20px;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: var(--font-sans);
+  color: #fff;
+  background: var(--color-primary);
+  border: none;
+  border-radius: 22px;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: all 0.15s;
+}
+.send-btn:hover:not(:disabled) { background: var(--color-primary-dark); }
+.send-btn:active:not(:disabled) { transform: scale(0.95); }
+.send-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* ── Footer ────────────────────────────────── */
+.footer-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 9px;
+  color: #C8B8A8;
+  flex-shrink: 0;
+  padding-top: 6px;
+  margin-top: 4px;
+  border-top: 1px solid rgba(200,170,140,0.15);
+}
+.footer-api-btn {
+  font-size: 9px;
+  font-family: var(--font-sans);
+  color: #C8B8A8;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  transition: color 0.15s;
+}
+.footer-api-btn:hover { color: var(--color-primary-dark); }
+.footer-api-btn.configured { color: var(--color-primary); }
+
+/* ── API Key Setup Modal ──────────────────── */
+.api-key-desc {
+  font-size: 12px;
+  color: var(--color-text-soft);
+  margin-bottom: 12px;
+  line-height: 1.5;
+}
+.api-key-desc a {
+  color: var(--color-primary-dark);
+  text-decoration: underline;
+}
+.api-key-input {
+  width: 100%;
+  padding: 9px 12px;
+  font-size: 12px;
+  font-family: monospace;
+  color: var(--color-text);
+  background: #FFF;
+  border: 1px solid var(--color-card-border);
+  border-radius: var(--radius-sm);
+  outline: none;
+  margin-bottom: 6px;
+  transition: border-color 0.2s;
+}
+.api-key-input:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 2px rgba(232,168,124,0.12);
+}
+.api-key-hint-text {
+  font-size: 10px;
+  color: #C8B8A8;
+  margin-bottom: 12px;
+}
+.api-key-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+.api-key-msg {
+  font-size: 11px;
+  text-align: center;
+  margin-top: 8px;
+  padding: 4px 8px;
+  border-radius: 4px;
+}
+.api-key-msg.success {
+  color: #2D6A4F;
+  background: #E8F5E9;
+}
+.api-key-msg.error {
+  color: #C53030;
+  background: #FEF2F2;
+}
+
+/* ── Donate Overlay ────────────────────────── */
+.donate-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(40,30,20,0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  animation: fadeIn 0.2s ease;
+  backdrop-filter: blur(2px);
+}
+.donate-modal {
+  background: #fff;
+  border-radius: var(--radius);
+  padding: 24px 28px 18px;
+  text-align: center;
+  box-shadow: 0 8px 30px rgba(100,60,30,0.15);
+  max-width: 260px;
+}
+.donate-modal-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-text);
+  margin-bottom: 14px;
+}
+.donate-qr {
+  width: 180px;
+  height: 180px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-card-border);
+  margin-bottom: 14px;
+  object-fit: contain;
+}
+.donate-close-btn {
+  font-size: 12px;
+  font-family: var(--font-sans);
+  color: var(--color-text-soft);
+  background: #F5F0EB;
+  border: none;
+  border-radius: 20px;
+  padding: 7px 28px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.donate-close-btn:hover { background: #EBE0D5; }
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PushPal（推推）</title>
+  <link rel="stylesheet" href="./style.css" />
+  <script type="module" src="./main.ts"></script>
+</head>
+<body>
+  <div class="container">
+    <!-- API Key 未配置警告 -->
+    <div id="apiKeyWarning" class="warning-banner hidden">
+      ⚠️ 请先配置 API Key：点击底部「🔑 配置 API Key」粘贴你的 DeepSeek Key
+    </div>
+
+    <!-- 顶部 -->
+    <header class="header">
+      <div class="header-left">
+        <h1 class="title">PushPal</h1>
+        <span class="subtitle">工作加油站</span>
+      </div>
+      <button id="donateBtn" class="donate-btn" title="请开发者喝杯咖啡">☕ 请喝咖啡</button>
+    </header>
+
+    <!-- 当前页面 -->
+    <div id="tabTitle" class="tab-title">正在读取...</div>
+
+    <!-- 鼓励卡片区（当前这一张，不是聊天流） -->
+    <div id="cardStage" class="card-stage">
+      <!-- 打开时的欢迎状态 -->
+      <div id="welcomeState" class="welcome">
+        <div class="welcome-icon">☀️</div>
+        <p id="welcomeText" class="welcome-text">今天在跟什么较劲呢？跟我说说</p>
+      </div>
+
+      <!-- AI 鼓励卡片（当前） -->
+      <div id="currentCard" class="encourage-card hidden">
+        <div class="card-accent"></div>
+        <p id="cardText" class="card-text"></p>
+        <div class="card-line"></div>
+      </div>
+
+      <!-- 加载状态 -->
+      <div id="loadingCard" class="loading-card hidden">
+        <p id="loadingText" class="loading-text">让我想想...</p>
+        <div class="loading-dots">
+          <span></span><span></span><span></span>
+        </div>
+      </div>
+
+      <!-- 对话圆点（历史） -->
+      <div id="historyDots" class="history-dots hidden"></div>
+    </div>
+
+    <!-- 你的困惑标签条 -->
+    <div id="userTags" class="user-tags hidden"></div>
+
+    <!-- 输入区 -->
+    <div class="input-row">
+      <input
+        type="text"
+        id="chatInput"
+        class="chat-input"
+        placeholder="说说你的感受..."
+        maxlength="200"
+        autocomplete="off"
+      />
+      <button id="sendBtn" class="send-btn">说完了</button>
+    </div>
+
+    <!-- 底部 -->
+    <footer class="footer-row">
+      <button id="apiKeySetupBtn" class="footer-api-btn">
+        🔑 <span id="apiKeyStatus">配置 API Key</span>
+      </button>
+      <span class="footer-right">非医疗建议，仅情绪鼓励</span>
+    </footer>
+
+    <!-- API Key 设置弹层 -->
+    <div id="apiKeyOverlay" class="donate-overlay hidden">
+      <div class="donate-modal">
+        <p class="donate-modal-title">🔑 配置 DeepSeek API Key</p>
+        <p class="api-key-desc">
+          前往 <a href="https://platform.deepseek.com/api_keys" target="_blank">platform.deepseek.com</a> 注册并获取 Key，粘贴到下方。
+        </p>
+        <input
+          type="password"
+          id="apiKeyInput"
+          class="api-key-input"
+          placeholder="sk-xxxxxxxxxxxxxxxx"
+          autocomplete="off"
+        />
+        <p class="api-key-hint-text">每次约 ¥0.001，你的 Key 只存在本地浏览器中。</p>
+        <div class="api-key-actions">
+          <button id="apiKeySaveBtn" class="send-btn" style="width:auto;padding:7px 20px;">保存</button>
+          <button id="apiKeyCloseBtn" class="donate-close-btn">取消</button>
+        </div>
+        <p id="apiKeyMsg" class="api-key-msg hidden"></p>
+      </div>
+    </div>
+
+    <!-- 赞赏码弹层 -->
+    <div id="donateOverlay" class="donate-overlay hidden">
+      <div class="donate-modal">
+        <p class="donate-modal-title">微信扫码赞赏</p>
+        <img id="donateQrImg" class="donate-qr" src="/donate-qr.jpg" alt="微信赞赏码" />
+        <button id="donateCloseBtn" class="donate-close-btn">关闭</button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="sun" cx="0.5" cy="0.45" r="0.55">
+      <stop offset="0%" stop-color="#FFF3E0"/>
+      <stop offset="60%" stop-color="#F5B041"/>
+      <stop offset="100%" stop-color="#E67E22"/>
+    </radialGradient>
+  </defs>
+  <rect width="128" height="128" rx="30" fill="#FDEBD0"/>
+  <!-- Sun body -->
+  <circle cx="64" cy="62" r="36" fill="url(#sun)"/>
+  <!-- Sun rays -->
+  <g stroke="#F5B041" stroke-width="3.5" stroke-linecap="round" opacity="0.7">
+    <line x1="64" y1="14" x2="64" y2="6"/>
+    <line x1="64" y1="110" x2="64" y2="118"/>
+    <line x1="28" y1="20" x2="22" y2="14"/>
+    <line x1="100" y1="104" x2="106" y2="110"/>
+    <line x1="18" y1="44" x2="10" y2="40"/>
+    <line x1="110" y1="80" x2="118" y2="84"/>
+    <line x1="18" y1="80" x2="10" y2="84"/>
+    <line x1="110" y1="44" x2="118" y2="40"/>
+  </g>
+  <!-- Warm smile on the sun -->
+  <path d="M50,68 Q64,82 78,68" fill="none" stroke="#D35400" stroke-width="3" stroke-linecap="round"/>
+  <!-- Small sparkle above -->
+  <path d="M64,6 L66,16 L76,18 L66,20 L64,30 L62,20 L52,18 L62,16 Z" fill="#F5B041" opacity="0.8"/>
+</svg>
