@@ -1,21 +1,34 @@
 import { SYSTEM_PROMPT } from './prompt';
-import { getApiKey } from './storage';
+import {
+  getEffectiveApiKey,
+  isUsingDefaultKey,
+  getRemainingFreeUses,
+  consumeFreeUse,
+} from './storage';
 import { ApiError } from '../types';
 import type { ChatMessage, DeepSeekResponse } from '../types';
 
 const API_URL = 'https://api.deepseek.com/v1/chat/completions';
 const TIMEOUT_MS = 15_000;
-const MAX_RESPONSE_CHARS = 80;
+// 安全上限（按码点计）：比系统提示的 80 字留出余量，避免把结尾 emoji 截掉
+const MAX_RESPONSE_CHARS = 120;
 
 /**
  * 发送多轮对话消息，返回 AI 回复
  * @param history 完整的对话历史（不含 system prompt，会自动添加）
  */
 export async function sendMessage(history: ChatMessage[]): Promise<string> {
-  const apiKey = await getApiKey();
+  const usingDefault = await isUsingDefaultKey();
+  const apiKey = await getEffectiveApiKey();
 
-  if (!apiKey) {
-    throw new ApiError('请先配置 API Key。点击底部的「配置 API Key」设置。');
+  if (usingDefault) {
+    const remaining = await getRemainingFreeUses();
+    if (remaining <= 0) {
+      throw new ApiError(
+        '今日免费次数已用完。点击底部「配置 API Key」绑定你自己的 Key，即可无限使用。',
+        429,
+      );
+    }
   }
 
   const controller = new AbortController();
@@ -36,7 +49,8 @@ export async function sendMessage(history: ChatMessage[]): Promise<string> {
       body: JSON.stringify({
         model: 'deepseek-chat',
         messages,
-        max_tokens: 150,
+        // 留足 token 预算，避免回复未说完就被 finish_reason=length 硬切断
+        max_tokens: 300,
         temperature: 1.0,
       }),
       signal: controller.signal,
@@ -68,8 +82,12 @@ export async function sendMessage(history: ChatMessage[]): Promise<string> {
       throw new ApiError('AI 未返回有效内容，请稍后重试。');
     }
 
-    return content.length > MAX_RESPONSE_CHARS
-      ? content.slice(0, MAX_RESPONSE_CHARS)
+    if (usingDefault) await consumeFreeUse();
+
+    // 按码点（而非 UTF-16 码元）截断，避免把 emoji 代理对切成乱码 "�"
+    const chars = Array.from(content);
+    return chars.length > MAX_RESPONSE_CHARS
+      ? chars.slice(0, MAX_RESPONSE_CHARS).join('').trimEnd()
       : content;
   } catch (error) {
     clearTimeout(timeoutId);

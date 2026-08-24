@@ -1,13 +1,22 @@
 import { browser } from 'wxt/browser';
-import { sendMessage } from '../../lib/api';
-import { isApiKeyConfigured, setApiKey, getApiKey } from '../../lib/storage';
+import {
+  isApiKeyConfigured,
+  setApiKey,
+  getApiKey,
+  getRemainingFreeUses,
+  loadConversation,
+} from '../../lib/storage';
+import { FREE_DAILY_LIMIT } from '../../lib/config';
 import {
   buildFirstMessage,
   getRandomOpening,
   getRandomLoadingText,
 } from '../../lib/prompt';
-import { ApiError } from '../../types';
-import type { ChatMessage } from '../../types';
+import type {
+  ChatMessage,
+  SendMessageRequest,
+  SendMessageResponse,
+} from '../../types';
 
 // ── DOM ──────────────────────────────────────
 const apiKeyWarning = document.getElementById('apiKeyWarning')!;
@@ -41,19 +50,19 @@ let rounds: { user: string; ai: string }[] = [];
 let isFirstMessage = true;
 let isWaiting = false;
 let currentRoundIndex = -1;
-let hasApiKey = false;
 
 // ── API Key UI ───────────────────────────────
 async function refreshApiKeyStatus(): Promise<void> {
-  hasApiKey = await isApiKeyConfigured();
+  const hasApiKey = await isApiKeyConfigured();
   if (hasApiKey) {
-    apiKeyStatus.textContent = '已配置';
+    apiKeyStatus.textContent = '自己的 Key · 无限';
     apiKeySetupBtn.classList.add('configured');
     apiKeyWarning.classList.add('hidden');
   } else {
-    apiKeyStatus.textContent = '配置 API Key';
+    const remaining = await getRemainingFreeUses();
+    apiKeyStatus.textContent = `免费额度 ${remaining}/${FREE_DAILY_LIMIT}`;
     apiKeySetupBtn.classList.remove('configured');
-    welcomeText.textContent = '👋 首次使用？先配置 API Key，然后跟我说说你的困惑';
+    apiKeyWarning.classList.add('hidden');
   }
 }
 
@@ -162,12 +171,6 @@ async function handleSend(): Promise<void> {
   const text = chatInput.value.trim();
   if (!text || isWaiting) return;
 
-  if (!hasApiKey) {
-    apiKeyOverlay.classList.remove('hidden');
-    apiKeyInput.focus();
-    return;
-  }
-
   chatInput.value = '';
   setInputEnabled(false);
 
@@ -185,21 +188,41 @@ async function handleSend(): Promise<void> {
   showLoading();
 
   try {
-    const reply = await sendMessage(history);
-    history.push({ role: 'assistant', content: reply });
-    rounds.push({ user: userDisplayText, ai: reply });
-    currentRoundIndex = rounds.length - 1;
-    showCard(reply);
-    updateHistoryDots();
-  } catch (error) {
-    const msg = error instanceof ApiError ? error.message : '出了点问题，请稍后重试。';
-    // 如果是未配置 Key，弹出设置框
-    if (error instanceof ApiError && error.message.includes('配置 API Key')) {
-      showWelcome();
-      apiKeyOverlay.classList.remove('hidden');
-      apiKeyInput.focus();
+    const response = await browser.runtime.sendMessage<
+      SendMessageRequest,
+      SendMessageResponse
+    >({
+      type: 'SEND_MESSAGE',
+      history,
+      rounds,
+      userDisplayText,
+    });
+
+    if (!response || !response.ok) {
+      const msg = response?.error?.message ?? '后台无响应，请稍后重试。';
+      // 免费额度用完 / 未配置 Key 时，弹出 Key 设置框
+      if (msg.includes('配置 API Key')) {
+        showWelcome();
+        apiKeyOverlay.classList.remove('hidden');
+        apiKeyInput.focus();
+        return;
+      }
+      showCard(`⚠️ ${msg}`);
       return;
     }
+
+    history.push({ role: 'assistant', content: response.reply });
+    rounds.push({ user: userDisplayText, ai: response.reply });
+    currentRoundIndex = rounds.length - 1;
+    showCard(response.reply);
+    updateHistoryDots();
+    await refreshApiKeyStatus();
+  } catch (error) {
+    // 后台 Service Worker 未响应 / 消息通道异常
+    const msg =
+      error instanceof Error && error.message
+        ? error.message
+        : '出了点问题，请稍后重试。';
     showCard(`⚠️ ${msg}`);
   } finally {
     setInputEnabled(true);
@@ -223,14 +246,20 @@ async function loadTabTitle(): Promise<void> {
 // ── 初始化 ───────────────────────────────────
 async function init(): Promise<void> {
   await refreshApiKeyStatus();
-
-  if (!hasApiKey) {
-    welcomeText.textContent = '👋 首次使用？先点击底部「配置 API Key」，然后跟我说说你的困惑';
-  } else {
-    welcomeText.textContent = getRandomOpening();
-  }
+  welcomeText.textContent = getRandomOpening();
 
   await loadTabTitle();
+
+  // 恢复上次的对话：弹窗关闭（点到外面）后记录不丢失，也避免重问浪费额度
+  const saved = await loadConversation();
+  history = saved.history;
+  rounds = saved.rounds;
+  if (rounds.length > 0) {
+    isFirstMessage = false;
+    currentRoundIndex = rounds.length - 1;
+    showCard(rounds[currentRoundIndex].ai);
+    updateHistoryDots();
+  }
 
   sendBtn.addEventListener('click', handleSend);
   chatInput.addEventListener('keydown', (event) => {

@@ -10,6 +10,14 @@
 import { defineBackground } from 'wxt/sandbox';
 import { browser } from 'wxt/browser';
 import { storage } from 'wxt/storage';
+import { sendMessage } from '../lib/api';
+import { saveConversation } from '../lib/storage';
+import { ApiError } from '../types';
+import type {
+  ChatMessage,
+  SendMessageRequest,
+  SendMessageResponse,
+} from '../types';
 
 const STARTUP_NOTIFICATION_KEY = 'local:lastStartupDate';
 const BREAK_ALARM_NAME = 'break-reminder';
@@ -77,6 +85,43 @@ async function scheduleNextBreak(): Promise<void> {
   });
 }
 
+// ── 代发消息（弹窗关闭也不中断请求）────────────
+
+function isSendMessageRequest(msg: unknown): msg is SendMessageRequest {
+  return (
+    typeof msg === 'object' &&
+    msg !== null &&
+    (msg as { type?: unknown }).type === 'SEND_MESSAGE'
+  );
+}
+
+/**
+ * 在后台 Service Worker 中执行 AI 请求并持久化对话。
+ * 这样即使用户点了弹窗外面导致 popup 销毁，请求也会跑完、结果会落盘，
+ * 下次打开弹窗即可恢复，不会丢记录、也不会重复消耗额度。
+ */
+async function handleSendMessage(
+  req: SendMessageRequest,
+): Promise<SendMessageResponse> {
+  try {
+    const reply = await sendMessage(req.history);
+
+    const newHistory: ChatMessage[] = [
+      ...req.history,
+      { role: 'assistant', content: reply },
+    ];
+    const newRounds = [...req.rounds, { user: req.userDisplayText, ai: reply }];
+    await saveConversation(newHistory, newRounds);
+
+    return { ok: true, reply };
+  } catch (error) {
+    const message =
+      error instanceof ApiError ? error.message : '出了点问题，请稍后重试。';
+    const statusCode = error instanceof ApiError ? error.statusCode : undefined;
+    return { ok: false, error: { message, statusCode } };
+  }
+}
+
 export default defineBackground(() => {
   // ── 插件安装/更新 ──
   browser.runtime.onInstalled.addListener(async (details) => {
@@ -107,6 +152,14 @@ export default defineBackground(() => {
       await onBreakReminder();
     }
   });
+
+  // ── popup 代发消息 ──
+  browser.runtime.onMessage.addListener(
+    (message: unknown): Promise<unknown> | undefined => {
+      if (isSendMessageRequest(message)) return handleSendMessage(message);
+      return undefined;
+    },
+  );
 
   // ── Service Worker 每次唤醒时的兜底逻辑 ──
   // MV3 Service Worker 可能随时被终止然后重新唤醒。

@@ -43,3 +43,16 @@ export class ApiError extends Error {
     this.name = 'ApiError';
   }
 }
+
+/** popup → background：请后台代发一条 AI 消息（弹窗关闭也不中断请求） */
+export interface SendMessageRequest {
+  type: 'SEND_MESSAGE';
+  history: ChatMessage[];
+  rounds: { user: string; ai: string }[];
+  userDisplayText: string;
+}
+
+/** background → popup：发送结果 */
+export type SendMessageResponse =
+  | { ok: true; reply: string }
+  | { ok: false; error: { message: string; statusCode?: number } };

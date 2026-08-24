@@ -1,6 +1,6 @@
 {
   "name": "pushpal-extension",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "PushPal（推推）— 在你被任务卡住时，一键获取定制化鼓励的浏览器插件",
   "private": true,
   "scripts": {

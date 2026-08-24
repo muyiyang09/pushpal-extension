@@ -5,7 +5,7 @@ export default defineConfig({
     name: 'PushPal（推推）',
     short_name: '推推',
     description: '先做5分钟，我陪你。在你被任务卡住时，AI 陪你聊几句再温柔推你一把。',
-    version: '1.0.0',
+    version: '1.0.1',
     author: 'muyiyang09',
     homepage_url: 'https://github.com/muyiyang09/pushpal-extension',
     permissions: ['activeTab', 'storage', 'alarms', 'notifications'],
